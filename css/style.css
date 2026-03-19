@@ -264,6 +264,160 @@ body {
   color: #667eea;
 }
 
+/* Start Screen */
+.start-screen {
+  background: rgba(255, 255, 255, 0.95);
+  padding: 40px;
+  border-radius: 20px;
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.start-screen h2 {
+  font-size: 1.8rem;
+  margin-bottom: 30px;
+  color: #667eea;
+}
+
+.difficulty-buttons {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.btn-difficulty {
+  background: white;
+  border: 2px solid #667eea;
+  color: #667eea;
+  padding: 20px 30px;
+  min-width: 120px;
+  line-height: 1.4;
+}
+
+.btn-difficulty:hover {
+  background: #667eea;
+  color: white;
+  transform: translateY(-3px);
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+}
+
+.btn-difficulty small {
+  display: block;
+  font-size: 0.8rem;
+  opacity: 0.8;
+  margin-top: 5px;
+}
+
+/* Best Score */
+.best-score .stat-value {
+  color: #ffd700;
+}
+
+/* Help Modal */
+.help-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.help-modal-content {
+  background: white;
+  padding: 30px 40px;
+  border-radius: 20px;
+  max-width: 500px;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+}
+
+.help-modal-content h2 {
+  color: #667eea;
+  margin-bottom: 20px;
+}
+
+.help-content h3 {
+  color: #333;
+  margin: 20px 0 10px;
+  font-size: 1.1rem;
+}
+
+.help-content p,
+.help-content li {
+  color: #666;
+  line-height: 1.6;
+}
+
+.help-content ol,
+.help-content ul {
+  padding-left: 20px;
+}
+
+.help-content kbd {
+  background: #f0f0f0;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-family: monospace;
+  font-size: 0.9rem;
+}
+
+/* Pause Modal */
+.pause-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.pause-modal-content {
+  background: white;
+  padding: 40px 50px;
+  border-radius: 20px;
+  text-align: center;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+}
+
+.pause-modal-content h2 {
+  color: #667eea;
+  margin-bottom: 30px;
+}
+
+.pause-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 600px) {
+  .difficulty-buttons {
+    flex-direction: column;
+  }
+
+  .btn-difficulty {
+    width: 100%;
+  }
+
+  .help-modal-content {
+    margin: 20px;
+    padding: 20px;
+  }
+}
+
 /* Footer */
 .game-footer {
   margin-top: 30px;

@@ -29,14 +29,39 @@
       <span class="stat-label">✅ 配对:</span>
       <span class="stat-value" id="pairs">0/8</span>
     </div>
+    <div class="stat-item best-score">
+      <span class="stat-label">🏆 最佳:</span>
+      <span class="stat-value" id="best-score">--</span>
+    </div>
   </div>
 
   <main class="game-container">
-    <div id="game-board" role="grid" aria-label="游戏板">
+    <!-- 开始界面 -->
+    <div id="start-screen" class="start-screen">
+      <h2>选择难度</h2>
+      <div class="difficulty-buttons">
+        <button class="btn btn-difficulty" data-difficulty="easy">
+          🟢 简单<br><small>4对卡片</small>
+        </button>
+        <button class="btn btn-difficulty" data-difficulty="medium">
+          🟡 中等<br><small>8对卡片</small>
+        </button>
+        <button class="btn btn-difficulty" data-difficulty="hard">
+          🔴 困难<br><small>12对卡片</small>
+        </button>
+      </div>
+      <button id="help-btn" class="btn btn-secondary">❓ 游戏说明</button>
+    </div>
+
+    <!-- 游戏板 -->
+    <div id="game-board" role="grid" aria-label="游戏板" style="display: none;">
       <!-- 卡片将通过 JavaScript 动态生成 -->
     </div>
 
-    <div class="controls">
+    <div class="controls" id="game-controls" style="display: none;">
+      <button id="pause-btn" class="btn btn-secondary" aria-label="暂停游戏">
+        ⏸️ 暂停
+      </button>
       <button id="sound-toggle" class="btn btn-secondary" aria-label="切换音效">
         🔊
       </button>
@@ -45,6 +70,53 @@
       </button>
     </div>
   </main>
+
+  <!-- 帮助模态框 -->
+  <div id="help-modal" class="help-modal" style="display: none;">
+    <div class="help-modal-content">
+      <h2>📖 游戏说明</h2>
+      <div class="help-content">
+        <h3>🎯 目标</h3>
+        <p>找出所有配对的卡片！</p>
+        
+        <h3>🎮 玩法</h3>
+        <ol>
+          <li>点击卡片翻转</li>
+          <li>每次翻开两张卡片</li>
+          <li>如果图案相同，卡片保持翻开状态</li>
+          <li>如果图案不同，卡片自动翻回</li>
+          <li>翻开所有配对即获胜</li>
+        </ol>
+        
+        <h3>⭐ 评分标准</h3>
+        <ul>
+          <li>⭐⭐⭐ 优秀 - 步数 ≤ 10</li>
+          <li>⭐⭐ 良好 - 步数 ≤ 16</li>
+          <li>⭐ 加油 - 步数 > 16</li>
+        </ul>
+        
+        <h3>⌨️ 键盘操作</h3>
+        <ul>
+          <li><kbd>Tab</kbd> - 切换卡片</li>
+          <li><kbd>Enter</kbd> / <kbd>Space</kbd> - 翻转卡片</li>
+          <li><kbd>P</kbd> - 暂停游戏</li>
+          <li><kbd>R</kbd> - 重新开始</li>
+        </ul>
+      </div>
+      <button id="close-help" class="btn btn-primary">知道了！</button>
+    </div>
+  </div>
+
+  <!-- 暂停模态框 -->
+  <div id="pause-modal" class="pause-modal" style="display: none;">
+    <div class="pause-modal-content">
+      <h2>⏸️ 游戏暂停</h2>
+      <div class="pause-buttons">
+        <button id="resume-btn" class="btn btn-primary">▶️ 继续游戏</button>
+        <button id="quit-btn" class="btn btn-secondary">🏠 返回主页</button>
+      </div>
+    </div>
+  </div>
 
   <footer class="game-footer">
     <p>点击卡片翻转，找出所有配对的图案！</p>

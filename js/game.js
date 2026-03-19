@@ -1,6 +1,6 @@
 /**
  * Memory Card Game - 记忆翻牌配对游戏
- * @version 1.1.0
+ * @version 1.2.0
  * @updated 2026-03-19
  */
 
@@ -15,22 +15,226 @@ class MemoryGame {
     this.timerInterval = null;
     this.isGameActive = false;
     this.isProcessing = false;
+    this.isPaused = false;
     this.soundEnabled = true;
+    this.difficulty = 'medium';
 
     // 卡片图案（使用 emoji）
-    this.cardSymbols = ['🎮', '🎯', '🎨', '🎭', '🎪', '🎬', '🎤', '🎧'];
+    this.allSymbols = ['🎮', '🎯', '🎨', '🎭', '🎪', '🎬', '🎤', '🎧', '🎲', '🎰', '🎳', '🏆'];
 
-    // 音效（使用 Web Audio API）
+    // 难度配置
+    this.difficultyConfig = {
+      easy: { pairs: 4, gridCols: 4 },
+      medium: { pairs: 8, gridCols: 4 },
+      hard: { pairs: 12, gridCols: 6 }
+    };
+
+    // 音频上下文
     this.audioContext = null;
+
+    // 最佳成绩
+    this.bestScores = this.loadBestScores();
 
     this.init();
   }
 
   init() {
-    this.createBoard();
     this.bindEvents();
-    this.updateDisplay();
+    this.updateBestScoreDisplay();
+  }
+
+  /**
+   * 加载最佳成绩
+   */
+  loadBestScores() {
+    try {
+      const saved = localStorage.getItem('memoryGameBestScores');
+      return saved ? JSON.parse(saved) : { easy: null, medium: null, hard: null };
+    } catch (e) {
+      return { easy: null, medium: null, hard: null };
+    }
+  }
+
+  /**
+   * 保存最佳成绩
+   */
+  saveBestScore() {
+    const current = this.bestScores[this.difficulty];
+    const newScore = { moves: this.moves, time: this.timer };
+    
+    // 如果没有最佳成绩，或者新成绩更好（步数更少）
+    if (!current || this.moves < current.moves) {
+      this.bestScores[this.difficulty] = newScore;
+      try {
+        localStorage.setItem('memoryGameBestScores', JSON.stringify(this.bestScores));
+      } catch (e) {
+        console.warn('无法保存最佳成绩');
+      }
+    }
+  }
+
+  /**
+   * 绑定事件
+   */
+  bindEvents() {
+    // 难度选择按钮
+    document.querySelectorAll('.btn-difficulty').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        this.startGame(e.target.closest('.btn-difficulty').dataset.difficulty);
+      });
+    });
+
+    // 帮助按钮
+    const helpBtn = document.getElementById('help-btn');
+    const closeHelp = document.getElementById('close-help');
+    const helpModal = document.getElementById('help-modal');
+
+    if (helpBtn) {
+      helpBtn.addEventListener('click', () => {
+        helpModal.style.display = 'flex';
+      });
+    }
+
+    if (closeHelp) {
+      closeHelp.addEventListener('click', () => {
+        helpModal.style.display = 'none';
+      });
+    }
+
+    // 暂停按钮
+    const pauseBtn = document.getElementById('pause-btn');
+    const resumeBtn = document.getElementById('resume-btn');
+    const quitBtn = document.getElementById('quit-btn');
+    const pauseModal = document.getElementById('pause-modal');
+
+    if (pauseBtn) {
+      pauseBtn.addEventListener('click', () => this.pauseGame());
+    }
+
+    if (resumeBtn) {
+      resumeBtn.addEventListener('click', () => this.resumeGame());
+    }
+
+    if (quitBtn) {
+      quitBtn.addEventListener('click', () => this.quitGame());
+    }
+
+    // 音效开关
+    const soundToggle = document.getElementById('sound-toggle');
+    if (soundToggle) {
+      soundToggle.addEventListener('click', () => this.toggleSound());
+    }
+
+    // 重新开始
+    const restartBtn = document.getElementById('restart-btn');
+    if (restartBtn) {
+      restartBtn.addEventListener('click', () => this.restart());
+    }
+
+    // 键盘快捷键
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'p' || e.key === 'P') {
+        if (this.isGameActive) this.pauseGame();
+      }
+      if (e.key === 'r' || e.key === 'R') {
+        if (this.isGameActive) this.restart();
+      }
+    });
+  }
+
+  /**
+   * 开始游戏
+   */
+  startGame(difficulty) {
+    this.difficulty = difficulty;
+    const config = this.difficultyConfig[difficulty];
+    this.totalPairs = config.pairs;
+
+    // 隐藏开始界面，显示游戏板
+    document.getElementById('start-screen').style.display = 'none';
+    document.getElementById('game-board').style.display = 'grid';
+    document.getElementById('game-controls').style.display = 'flex';
+
+    // 设置网格列数
+    document.getElementById('game-board').style.gridTemplateColumns = `repeat(${config.gridCols}, 1fr)`;
+
+    // 初始化音频
     this.initAudio();
+
+    // 创建游戏板
+    this.createBoard();
+    this.bindGameEvents();
+    this.updateDisplay();
+    this.updateBestScoreDisplay();
+  }
+
+  /**
+   * 绑定游戏事件
+   */
+  bindGameEvents() {
+    const gameBoard = document.getElementById('game-board');
+
+    if (gameBoard) {
+      // 点击事件
+      gameBoard.addEventListener('click', (e) => this.handleCardClick(e));
+      
+      // 触摸事件优化
+      gameBoard.addEventListener('touchstart', (e) => {
+        const card = e.target.closest('.card');
+        if (card && !card.classList.contains('flipped') && !card.classList.contains('matched')) {
+          e.preventDefault();
+        }
+      }, { passive: false });
+
+      // 键盘导航
+      gameBoard.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          this.handleCardClick(e);
+        }
+      });
+    }
+  }
+
+  /**
+   * 暂停游戏
+   */
+  pauseGame() {
+    if (!this.isGameActive) return;
+    this.isPaused = true;
+    clearInterval(this.timerInterval);
+    document.getElementById('pause-modal').style.display = 'flex';
+  }
+
+  /**
+   * 继续游戏
+   */
+  resumeGame() {
+    this.isPaused = false;
+    document.getElementById('pause-modal').style.display = 'none';
+    this.startTimer();
+  }
+
+  /**
+   * 退出游戏
+   */
+  quitGame() {
+    this.isPaused = false;
+    this.isGameActive = false;
+    clearInterval(this.timerInterval);
+    
+    // 重置状态
+    this.cards = [];
+    this.flippedCards = [];
+    this.matchedPairs = 0;
+    this.moves = 0;
+    this.timer = 0;
+
+    // 显示开始界面
+    document.getElementById('pause-modal').style.display = 'none';
+    document.getElementById('game-board').style.display = 'none';
+    document.getElementById('game-controls').style.display = 'none';
+    document.getElementById('start-screen').style.display = 'block';
   }
 
   /**
@@ -49,6 +253,11 @@ class MemoryGame {
    */
   playSound(type) {
     if (!this.soundEnabled || !this.audioContext) return;
+
+    // 恢复音频上下文
+    if (this.audioContext.state === 'suspended') {
+      this.audioContext.resume();
+    }
 
     const oscillator = this.audioContext.createOscillator();
     const gainNode = this.audioContext.createGain();
@@ -79,8 +288,7 @@ class MemoryGame {
         oscillator.stop(this.audioContext.currentTime + 0.15);
         break;
       case 'win':
-        // 胜利音效序列
-        const notes = [523, 659, 784, 1047]; // C5, E5, G5, C6
+        const notes = [523, 659, 784, 1047];
         notes.forEach((freq, i) => {
           setTimeout(() => {
             const osc = this.audioContext.createOscillator();
@@ -98,14 +306,27 @@ class MemoryGame {
   }
 
   /**
+   * 切换音效
+   */
+  toggleSound() {
+    this.soundEnabled = !this.soundEnabled;
+    const soundToggle = document.getElementById('sound-toggle');
+    if (soundToggle) {
+      soundToggle.textContent = this.soundEnabled ? '🔊' : '🔇';
+      soundToggle.setAttribute('aria-label', this.soundEnabled ? '关闭音效' : '开启音效');
+    }
+  }
+
+  /**
    * 创建游戏板
    */
   createBoard() {
     const gameBoard = document.getElementById('game-board');
     if (!gameBoard) return;
 
-    // 创建卡片数组（每个图案两张）
-    this.cards = [...this.cardSymbols, ...this.cardSymbols];
+    // 选择卡片图案
+    const symbols = this.allSymbols.slice(0, this.totalPairs);
+    this.cards = [...symbols, ...symbols];
     this.shuffleCards();
 
     // 渲染卡片
@@ -149,72 +370,18 @@ class MemoryGame {
   }
 
   /**
-   * 绑定事件
-   */
-  bindEvents() {
-    const gameBoard = document.getElementById('game-board');
-    const restartBtn = document.getElementById('restart-btn');
-    const soundToggle = document.getElementById('sound-toggle');
-
-    if (gameBoard) {
-      // 点击事件
-      gameBoard.addEventListener('click', (e) => this.handleCardClick(e));
-      
-      // 触摸事件优化（防止 300ms 延迟）
-      gameBoard.addEventListener('touchstart', (e) => {
-        const card = e.target.closest('.card');
-        if (card && !card.classList.contains('flipped') && !card.classList.contains('matched')) {
-          e.preventDefault();
-        }
-      }, { passive: false });
-
-      // 键盘导航支持
-      gameBoard.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          const card = e.target.closest('.card');
-          if (card) {
-            this.handleCardClick(e);
-          }
-        }
-      });
-    }
-
-    if (restartBtn) {
-      restartBtn.addEventListener('click', () => this.restart());
-    }
-
-    if (soundToggle) {
-      soundToggle.addEventListener('click', () => this.toggleSound());
-    }
-  }
-
-  /**
-   * 切换音效
-   */
-  toggleSound() {
-    this.soundEnabled = !this.soundEnabled;
-    const soundToggle = document.getElementById('sound-toggle');
-    if (soundToggle) {
-      soundToggle.textContent = this.soundEnabled ? '🔊' : '🔇';
-      soundToggle.setAttribute('aria-label', this.soundEnabled ? '关闭音效' : '开启音效');
-    }
-  }
-
-  /**
    * 处理卡片点击
    */
   handleCardClick(event) {
+    if (this.isPaused) return;
+
     const card = event.target.closest('.card');
     if (!card) return;
 
-    // 游戏未开始或正在处理中
+    // 首次点击开始计时
     if (!this.isGameActive && this.moves === 0) {
-      this.startGame();
-      // 恢复音频上下文（需要用户交互）
-      if (this.audioContext && this.audioContext.state === 'suspended') {
-        this.audioContext.resume();
-      }
+      this.isGameActive = true;
+      this.startTimer();
     }
 
     // 检查是否可以翻转
@@ -285,20 +452,14 @@ class MemoryGame {
   }
 
   /**
-   * 开始游戏
-   */
-  startGame() {
-    this.isGameActive = true;
-    this.startTimer();
-  }
-
-  /**
    * 开始计时
    */
   startTimer() {
     this.timerInterval = setInterval(() => {
-      this.timer++;
-      this.updateDisplay();
+      if (!this.isPaused) {
+        this.timer++;
+        this.updateDisplay();
+      }
     }, 1000);
   }
 
@@ -308,10 +469,11 @@ class MemoryGame {
   endGame() {
     this.isGameActive = false;
     clearInterval(this.timerInterval);
+    this.saveBestScore();
     this.playSound('win');
+    this.updateBestScoreDisplay();
 
     setTimeout(() => {
-      // 显示胜利模态框
       this.showWinModal();
     }, 300);
   }
@@ -330,9 +492,14 @@ class MemoryGame {
           <p>🎯 步数: <strong>${this.moves}</strong></p>
           <p>⭐ 评分: <strong>${this.getStarRating()}</strong></p>
         </div>
-        <button class="btn btn-primary" onclick="this.closest('.win-modal').remove(); document.getElementById('restart-btn').click();">
-          再玩一次
-        </button>
+        <div class="win-buttons">
+          <button class="btn btn-primary" onclick="this.closest('.win-modal').remove(); document.getElementById('restart-btn').click();">
+            🔄 再玩一次
+          </button>
+          <button class="btn btn-secondary" onclick="this.closest('.win-modal').remove(); window.game.quitGame();">
+            🏠 返回主页
+          </button>
+        </div>
       </div>
     `;
     document.body.appendChild(modal);
@@ -342,8 +509,9 @@ class MemoryGame {
    * 获取星级评分
    */
   getStarRating() {
-    if (this.moves <= 10) return '⭐⭐⭐';
-    if (this.moves <= 16) return '⭐⭐';
+    const optimalMoves = this.totalPairs;
+    if (this.moves <= optimalMoves + 2) return '⭐⭐⭐';
+    if (this.moves <= optimalMoves + 8) return '⭐⭐';
     return '⭐';
   }
 
@@ -351,20 +519,19 @@ class MemoryGame {
    * 重新开始
    */
   restart() {
-    // 重置状态
+    // 清除状态
     this.flippedCards = [];
     this.matchedPairs = 0;
     this.moves = 0;
     this.timer = 0;
     this.isGameActive = false;
     this.isProcessing = false;
+    this.isPaused = false;
 
-    // 清除计时器
     clearInterval(this.timerInterval);
 
-    // 移除胜利模态框
-    const modal = document.querySelector('.win-modal');
-    if (modal) modal.remove();
+    // 移除模态框
+    document.querySelectorAll('.win-modal').forEach(m => m.remove());
 
     // 重新创建游戏板
     this.createBoard();
@@ -385,6 +552,17 @@ class MemoryGame {
   }
 
   /**
+   * 更新最佳成绩显示
+   */
+  updateBestScoreDisplay() {
+    const bestScoreElement = document.getElementById('best-score');
+    if (bestScoreElement) {
+      const best = this.bestScores[this.difficulty];
+      bestScoreElement.textContent = best ? `${best.moves}步` : '--';
+    }
+  }
+
+  /**
    * 格式化时间
    */
   formatTime(seconds) {
@@ -396,5 +574,5 @@ class MemoryGame {
 
 // 页面加载完成后初始化游戏
 document.addEventListener('DOMContentLoaded', () => {
-  new MemoryGame();
+  window.game = new MemoryGame();
 });
