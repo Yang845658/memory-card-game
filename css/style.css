@@ -271,6 +271,26 @@ body.dark-theme #game-board {
   to { transform: rotate(360deg); }
 }
 
+/* Reduced Motion / No Animations */
+body.no-animations .card-inner {
+  transition: none !important;
+}
+
+body.no-animations .card.matched {
+  animation: none !important;
+}
+
+body.no-animations .combo-indicator {
+  display: none !important;
+}
+
+body.no-animations .win-modal,
+body.no-animations .win-modal-content,
+body.no-animations .pause-modal,
+body.no-animations .pause-modal-content {
+  animation: none !important;
+}
+
 @keyframes matchPulse {
   0% {
     transform: scale(1);

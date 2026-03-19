@@ -22,6 +22,7 @@ class MemoryGame {
     this.maxHints = 3;
     this.combo = 0;
     this.maxCombo = 0;
+    this.animationsEnabled = true;
 
     // 卡片图案（使用 emoji）
     this.allSymbols = ['🎮', '🎯', '🎨', '🎭', '🎪', '🎬', '🎤', '🎧', '🎲', '🎰', '🎳', '🏆'];
@@ -41,6 +42,9 @@ class MemoryGame {
 
     // 主题设置
     this.darkMode = this.loadTheme();
+
+    // 动画设置
+    this.animationsEnabled = this.loadAnimations();
 
     this.init();
   }
@@ -69,6 +73,35 @@ class MemoryGame {
     try {
       localStorage.setItem('memoryGameDarkMode', this.darkMode);
     } catch (e) {}
+  }
+
+  /**
+   * 加载动画设置
+   */
+  loadAnimations() {
+    try {
+      return localStorage.getItem('memoryGameAnimations') !== 'false';
+    } catch (e) {
+      return true;
+    }
+  }
+
+  /**
+   * 保存动画设置
+   */
+  saveAnimations() {
+    try {
+      localStorage.setItem('memoryGameAnimations', this.animationsEnabled);
+    } catch (e) {}
+  }
+
+  /**
+   * 切换动画
+   */
+  toggleAnimations() {
+    this.animationsEnabled = !this.animationsEnabled;
+    this.saveAnimations();
+    document.body.classList.toggle('no-animations', !this.animationsEnabled);
   }
 
   /**
