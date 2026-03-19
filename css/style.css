@@ -18,6 +18,53 @@ body {
   flex-direction: column;
   align-items: center;
   padding: 20px;
+  transition: background 0.3s ease;
+}
+
+/* Dark Theme */
+body.dark-theme {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+}
+
+body.dark-theme .game-header {
+  color: #e0e0e0;
+}
+
+body.dark-theme .stats-bar {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+body.dark-theme .start-screen,
+body.dark-theme .help-modal-content,
+body.dark-theme .pause-modal-content,
+body.dark-theme .win-modal-content {
+  background: #2d2d44;
+  color: #e0e0e0;
+}
+
+body.dark-theme .start-screen h2,
+body.dark-theme .help-modal-content h2,
+body.dark-theme .pause-modal-content h2,
+body.dark-theme .win-modal-content h2 {
+  color: #a78bfa;
+}
+
+body.dark-theme .btn-difficulty {
+  border-color: #a78bfa;
+  color: #a78bfa;
+}
+
+body.dark-theme .btn-difficulty:hover {
+  background: #a78bfa;
+  color: #1a1a2e;
+}
+
+body.dark-theme .card-front {
+  background: linear-gradient(145deg, #4c1d95 0%, #7c3aed 100%);
+}
+
+body.dark-theme #game-board {
+  background: rgba(255, 255, 255, 0.05);
 }
 
 /* Header */

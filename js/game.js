@@ -35,12 +35,56 @@ class MemoryGame {
     // 最佳成绩
     this.bestScores = this.loadBestScores();
 
+    // 主题设置
+    this.darkMode = this.loadTheme();
+
     this.init();
   }
 
   init() {
+    this.applyTheme();
     this.bindEvents();
     this.updateBestScoreDisplay();
+  }
+
+  /**
+   * 加载主题设置
+   */
+  loadTheme() {
+    try {
+      return localStorage.getItem('memoryGameDarkMode') === 'true';
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /**
+   * 保存主题设置
+   */
+  saveTheme() {
+    try {
+      localStorage.setItem('memoryGameDarkMode', this.darkMode);
+    } catch (e) {}
+  }
+
+  /**
+   * 应用主题
+   */
+  applyTheme() {
+    document.body.classList.toggle('dark-theme', this.darkMode);
+    const themeToggle = document.getElementById('theme-toggle');
+    if (themeToggle) {
+      themeToggle.textContent = this.darkMode ? '☀️' : '🌙';
+    }
+  }
+
+  /**
+   * 切换主题
+   */
+  toggleTheme() {
+    this.darkMode = !this.darkMode;
+    this.saveTheme();
+    this.applyTheme();
   }
 
   /**
@@ -123,6 +167,12 @@ class MemoryGame {
     const soundToggle = document.getElementById('sound-toggle');
     if (soundToggle) {
       soundToggle.addEventListener('click', () => this.toggleSound());
+    }
+
+    // 主题切换
+    const themeToggle = document.getElementById('theme-toggle');
+    if (themeToggle) {
+      themeToggle.addEventListener('click', () => this.toggleTheme());
     }
 
     // 重新开始
