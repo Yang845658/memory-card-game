@@ -18,6 +18,8 @@ class MemoryGame {
     this.isPaused = false;
     this.soundEnabled = true;
     this.difficulty = 'medium';
+    this.hintsUsed = 0;
+    this.maxHints = 3;
 
     // 卡片图案（使用 emoji）
     this.allSymbols = ['🎮', '🎯', '🎨', '🎭', '🎪', '🎬', '🎤', '🎧', '🎲', '🎰', '🎳', '🏆'];
@@ -85,6 +87,39 @@ class MemoryGame {
     this.darkMode = !this.darkMode;
     this.saveTheme();
     this.applyTheme();
+  }
+
+  /**
+   * 显示提示
+   */
+  showHint() {
+    if (this.hintsUsed >= this.maxHints) {
+      alert('💡 提示次数已用完！');
+      return;
+    }
+
+    // 找出一对未匹配的卡片
+    const unmatchedCards = Array.from(document.querySelectorAll('.card:not(.matched):not(.flipped)'));
+    if (unmatchedCards.length < 2) return;
+
+    // 随机选择一张卡片
+    const card1 = unmatchedCards[Math.floor(Math.random() * unmatchedCards.length)];
+    const symbol = card1.dataset.symbol;
+
+    // 找到配对的卡片
+    const card2 = unmatchedCards.find(c => c !== card1 && c.dataset.symbol === symbol);
+    if (!card2) return;
+
+    // 高亮显示这对卡片
+    card1.classList.add('hint');
+    card2.classList.add('hint');
+
+    this.hintsUsed++;
+
+    setTimeout(() => {
+      card1.classList.remove('hint');
+      card2.classList.remove('hint');
+    }, 1500);
   }
 
   /**
@@ -173,6 +208,12 @@ class MemoryGame {
     const themeToggle = document.getElementById('theme-toggle');
     if (themeToggle) {
       themeToggle.addEventListener('click', () => this.toggleTheme());
+    }
+
+    // 提示按钮
+    const hintBtn = document.getElementById('hint-btn');
+    if (hintBtn) {
+      hintBtn.addEventListener('click', () => this.showHint());
     }
 
     // 重新开始

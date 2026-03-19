@@ -200,6 +200,20 @@ body.dark-theme #game-board {
   background: linear-gradient(145deg, #84fab0 0%, #8fd3f4 100%);
 }
 
+/* Hint Animation */
+.card.hint {
+  animation: hintPulse 0.3s ease infinite;
+}
+
+@keyframes hintPulse {
+  0%, 100% {
+    box-shadow: 0 0 10px 5px rgba(255, 215, 0, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 20px 10px rgba(255, 215, 0, 0.8);
+  }
+}
+
 @keyframes matchPulse {
   0% {
     transform: scale(1);
