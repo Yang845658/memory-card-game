@@ -20,6 +20,8 @@ class MemoryGame {
     this.difficulty = 'medium';
     this.hintsUsed = 0;
     this.maxHints = 3;
+    this.combo = 0;
+    this.maxCombo = 0;
 
     // 卡片图案（使用 emoji）
     this.allSymbols = ['🎮', '🎯', '🎨', '🎭', '🎪', '🎬', '🎤', '🎧', '🎲', '🎰', '🎳', '🏆'];
@@ -120,6 +122,18 @@ class MemoryGame {
       card1.classList.remove('hint');
       card2.classList.remove('hint');
     }, 1500);
+  }
+
+  /**
+   * 显示连击提示
+   */
+  showCombo(count) {
+    const comboEl = document.createElement('div');
+    comboEl.className = 'combo-indicator';
+    comboEl.textContent = `🔥 ${count}连击！`;
+    document.body.appendChild(comboEl);
+
+    setTimeout(() => comboEl.remove(), 1000);
   }
 
   /**
@@ -513,6 +527,9 @@ class MemoryGame {
 
     if (symbol1 === symbol2) {
       // 配对成功
+      this.combo++;
+      if (this.combo > this.maxCombo) this.maxCombo = this.combo;
+
       setTimeout(() => {
         card1.classList.add('matched');
         card2.classList.add('matched');
@@ -523,13 +540,19 @@ class MemoryGame {
         this.isProcessing = false;
         this.playSound('match');
 
+        // 显示连击提示
+        if (this.combo >= 2) {
+          this.showCombo(this.combo);
+        }
+
         // 检查游戏结束
         if (this.matchedPairs === this.totalPairs) {
           this.endGame();
         }
       }, 500);
     } else {
-      // 配对失败
+      // 配对失败 - 重置连击
+      this.combo = 0;
       this.playSound('fail');
       setTimeout(() => {
         card1.classList.remove('flipped');
@@ -581,6 +604,8 @@ class MemoryGame {
         <div class="win-stats">
           <p>⏱️ 用时: <strong>${this.formatTime(this.timer)}</strong></p>
           <p>🎯 步数: <strong>${this.moves}</strong></p>
+          <p>🔥 最高连击: <strong>${this.maxCombo}</strong></p>
+          <p>💡 使用提示: <strong>${this.hintsUsed}</strong></p>
           <p>⭐ 评分: <strong>${this.getStarRating()}</strong></p>
         </div>
         <div class="win-buttons">
@@ -618,6 +643,9 @@ class MemoryGame {
     this.isGameActive = false;
     this.isProcessing = false;
     this.isPaused = false;
+    this.hintsUsed = 0;
+    this.combo = 0;
+    this.maxCombo = 0;
 
     clearInterval(this.timerInterval);
 
