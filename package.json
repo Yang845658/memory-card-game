@@ -1,0 +1,14 @@
+{
+  "name": "memory-card-game",
+  "version": "1.0.0",
+  "description": "记忆翻牌配对游戏 - 经典益智游戏",
+  "main": "index.html",
+  "scripts": {
+    "dev": "python3 -m http.server 8000",
+    "start": "python3 -m http.server 8000",
+    "lint": "node --check js/game.js"
+  },
+  "keywords": ["game", "memory", "card", "html5", "javascript"],
+  "author": "",
+  "license": "MIT"
+}
